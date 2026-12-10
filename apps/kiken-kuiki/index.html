@@ -1,0 +1,176 @@
+<!doctype html>
+<!-- © kato200000354. 無断転載・複製・再配布を禁止します。 (kato200000354-protected) -->
+
+<html lang="ja">
+<head>
+<meta name="copyright" content="© kato200000354">
+<script src="../../audio-pause.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>危険空域</title>
+<meta name="description" content="見えない爆撃地点をよけて、空港から目的地まで飛べ。危険センサーの音をたよりに進む推理フライトゲーム。">
+<meta name="theme-color" content="#2b3a2a">
+<meta property="og:title" content="危険空域">
+<meta property="og:description" content="見えない爆撃地点をよけて、空港から目的地まで飛べ。危険センサーの音をたよりに進む推理フライトゲーム。">
+<meta property="og:url" content="https://kato200000354.github.io/apps/kiken-kuiki/">
+<meta property="og:image" content="https://kato200000354.github.io/apps/kiken-kuiki/og.jpg">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://kato200000354.github.io/apps/kiken-kuiki/og.jpg">
+<style>
+[hidden]{display:none!important}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#1e2a1f;color:#f3ecd6;font-family:"Hiragino Kaku Gothic ProN","Yu Gothic UI","Meiryo",sans-serif;overflow:hidden;overscroll-behavior:none;user-select:none;-webkit-user-select:none;touch-action:none}
+button{font-family:inherit}
+#app{position:fixed;inset:0;display:flex;flex-direction:column}
+#hud{flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:calc(6px + env(safe-area-inset-top)) 8px 6px;background:#2b3a2a;border-bottom:2px solid #121a12}
+#hud .lab{font-size:12px;line-height:1.2;white-space:nowrap}
+#hud .lab b{display:block;font-size:14px}
+.fuel{flex:1;min-width:0}
+.fuel small{font-size:10px;opacity:.8}
+.fbar{height:10px;border-radius:5px;background:#121a12;overflow:hidden;border:1px solid #556b52}
+.fbar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#d9a13b,#e9d36a);transition:width .1s}
+.hbtn{flex:0 0 auto;border:0;border-radius:10px;background:#45603f;color:#fff;font-size:13px;padding:7px 9px;font-weight:bold;box-shadow:0 3px 0 #1c281b}
+.hbtn:disabled{opacity:.35}
+#stage{position:relative;flex:1;min-height:0;overflow:hidden;background:#1e2a1f}
+#cv{position:absolute;left:0;top:0;touch-action:none}
+#flash{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,rgba(255,0,0,0) 55%,rgba(255,40,20,.55) 100%);opacity:0}
+.tz{position:absolute;bottom:8px;width:56px;height:56px;border-radius:50%;background:rgba(0,0,0,.25);color:rgba(255,255,255,.75);font-size:26px;display:flex;align-items:center;justify-content:center;pointer-events:none;transition:background .1s}
+.tz.on{background:rgba(255,220,120,.45)}
+#tzL{left:10px}#tzR{right:10px}
+#sensor{flex:0 0 auto;padding:6px 10px calc(8px + env(safe-area-inset-bottom));background:#2b3a2a;border-top:2px solid #121a12}
+#sensor .row{display:flex;justify-content:space-between;font-size:11px;opacity:.85;margin-bottom:3px}
+.meter{position:relative;height:14px;border-radius:7px;background:linear-gradient(90deg,#3fa34d 0%,#c9c23a 55%,#d9542e 85%,#ff2a1a 100%);border:1px solid #121a12}
+.meter i{position:absolute;top:-4px;width:4px;height:22px;margin-left:-2px;background:#fff;border-radius:2px;box-shadow:0 0 0 1px #000;left:0}
+/* オーバーレイ */
+.ov{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:14px;background:rgba(10,16,10,.72)}
+.card{width:100%;max-width:380px;max-height:100%;overflow:auto;background:#efe6c8;color:#2a2a1e;border-radius:16px;padding:16px 14px;box-shadow:0 8px 0 #7b6d45;border:3px solid #5d5232}
+.card h2{margin:0 0 8px;font-size:20px;text-align:center}
+.card p{margin:6px 0;font-size:14px;line-height:1.6}
+.big{display:block;width:100%;margin:8px 0 0;padding:12px;border:0;border-radius:12px;font-size:16px;font-weight:bold;color:#fff;background:#c0502c;box-shadow:0 4px 0 #7a2f17;text-align:center;text-decoration:none}
+.big.g{background:#4f6e47;box-shadow:0 4px 0 #2b3f26}
+.big.gray{background:#7a7562;box-shadow:0 4px 0 #4a4638}
+.tfollow{display:block;margin:10px 0 0;padding:10px;border-radius:14px;background:#1d9bf0;color:#fff;text-decoration:none;text-align:center;box-shadow:0 4px 0 #0d6aa8}
+.tfollow b{display:block;font-size:15px}.tfollow small{font-size:11px;opacity:.9}
+#title{background:radial-gradient(ellipse at 50% 30%,#3d5338,#141c13)}
+#title .card{background:#efe6c8}
+.logo{font-size:40px;font-weight:900;text-align:center;letter-spacing:4px;color:#b8361d;text-shadow:2px 2px 0 #f6eed2,4px 4px 0 #5d5232;margin:4px 0}
+.sub{text-align:center;font-size:13px;color:#5d5232}
+.intel{background:#fffaf0;border:2px dashed #8a7c50;border-radius:10px;padding:8px 10px;margin:8px 0;font-size:14px;line-height:1.7}
+.intel b{color:#b8361d}
+.stars{font-size:34px;text-align:center;letter-spacing:4px;margin:4px 0}
+.stars .off{color:#c2b78f}.stars .on{color:#e0a516;text-shadow:0 2px 0 #8a6200}
+.chk{list-style:none;padding:0;margin:6px 0;font-size:14px}
+.chk li{padding:3px 0}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:8px 0}
+.grid button{border:0;border-radius:10px;padding:8px 0 4px;background:#4f6e47;color:#fff;font-weight:bold;font-size:16px;box-shadow:0 3px 0 #2b3f26}
+.grid button small{display:block;font-size:9px;color:#ffd75e;letter-spacing:-1px;min-height:11px}
+.grid button:disabled{background:#a59e83;box-shadow:0 3px 0 #6e6853}
+.more h3{font-size:14px;margin:12px 0 6px;text-align:center}
+.moreList{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
+.moreList a{flex:0 0 96px;color:#2a2a1e;text-decoration:none;font-size:11px;text-align:center}
+.moreList img{width:96px;height:128px;object-fit:cover;border-radius:8px;display:block;background:#ccc}
+.moreList.wide a{flex-basis:150px}.moreList.wide img{width:150px;height:72px}
+.moreAll{display:block;text-align:center;font-size:13px;margin-top:6px;color:#4f6e47}
+.follow{display:block;padding:10px;border-radius:14px;background:#1d9bf0;color:#fff;text-decoration:none;text-align:center;box-shadow:0 4px 0 #0d6aa8;margin-top:10px}
+.follow b{display:block;font-size:15px}.follow small{font-size:11px;opacity:.9}
+.howto li{margin:4px 0;font-size:14px;line-height:1.6}
+.row2{display:flex;gap:8px}.row2 .big{flex:1}
+#brief .card{padding:12px}#brief .card h2{font-size:17px;margin-bottom:2px}#brief .card p{font-size:13px;margin:2px 0}#brief .intel{font-size:13px;line-height:1.55;margin:6px 0}
+#brief.mini .card>*:not(.row2),#brief.mini .bx{display:none!important}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="hud">
+    <div class="lab"><b id="hStage">第1面</b><span id="hTry">1回目</span></div>
+    <div class="fuel"><small>燃料</small><div class="fbar"><i id="hFuel"></i></div></div>
+    <button class="hbtn" id="bRecon">📡 偵察</button>
+    <button class="hbtn" id="bPause">⏸</button>
+  </div>
+  <div id="stage">
+    <canvas id="cv"></canvas>
+    <div id="flash"></div>
+    <div class="tz" id="tzL">↺</div><div class="tz" id="tzR">↻</div>
+  </div>
+  <div id="sensor">
+    <div class="row"><span>危険センサー</span><span id="sTxt">反応なし</span></div>
+    <div class="meter"><i id="sNeedle"></i></div>
+  </div>
+</div>
+
+<!-- タイトル -->
+<div class="ov" id="title">
+  <div class="card">
+    <div class="logo">危険空域</div>
+    <p class="sub">見えない爆撃地点をよけて、目的地まで飛べ</p>
+    <button class="big" id="tPlay">出撃する</button>
+    <button class="big g" id="tSelect">面をえらぶ</button>
+    <button class="big gray" id="tHow">遊び方</button>
+    <a class="big gray" href="/" data-hit="ttop">ほかのゲームも見る</a>
+    <a class="tfollow" data-hit="tfollow" href="https://x.com/intent/follow?screen_name=mainichi_labo" target="_blank" rel="noopener"><b>次の新作の告知を受け取る</b><small>Xで @mainichi_labo をフォロー</small></a>
+  </div>
+</div>
+
+<!-- 面えらび -->
+<div class="ov" id="select" hidden>
+  <div class="card">
+    <h2>面をえらぶ</h2>
+    <div class="grid" id="selGrid"></div>
+    <button class="big gray" id="selBack">もどる</button>
+  </div>
+</div>
+
+<!-- 遊び方 -->
+<div class="ov" id="how" hidden>
+  <div class="card">
+    <h2>遊び方</h2>
+    <ul class="howto">
+      <li>✈ 飛行機は勝手に前へ進む。<b>画面の左半分を押すと左へ、右半分で右へ</b>曲がる。左右を同時に押すと少し遅くなる。</li>
+      <li>🎯 空港から飛び立って、<b>目的地の飛行場</b>の上まで行けば成功。</li>
+      <li>💣 地図には<b>見えない爆撃地点</b>がある。中に入ると爆撃されて墜落。</li>
+      <li>📟 爆撃地点に近づくと<b>危険センサー</b>の音が速くなり、針が赤に振れる。飛んだ跡の線も<b>緑→黄→赤</b>で残る。</li>
+      <li>📋 出発前の<b>情報部の報告</b>で、どの区域に何か所あるかがわかる。</li>
+      <li>⛽ 燃料には限りがある。大回りしすぎると燃料切れ。</li>
+      <li>📡 <b>偵察</b>は1面に1回だけ。周りの爆撃地点が見える。</li>
+      <li>⭐ 「1回目で着く」「燃料を5分の1以上残す」「偵察を使わない」で星が1つずつもらえる。</li>
+    </ul>
+    <button class="big" id="howOk">わかった</button>
+  </div>
+</div>
+
+<!-- 出発前の説明 -->
+<div class="ov" id="brief" hidden style="align-items:flex-end;background:rgba(10,16,10,.25)">
+  <div class="card">
+    <h2 id="bTitle">第1面 任務</h2>
+    <p id="bMission"></p>
+    <div class="intel" id="bIntel"></div>
+    <div class="row2"><button class="big gray" id="bMap" style="flex:0 0 38%">🗺 地図</button><button class="big" id="bGo">離陸する</button></div>
+    <div class="row2 bx"><button class="big gray" id="bNew">新しい地図</button><button class="big gray" id="bBack">面をえらぶ</button></div>
+  </div>
+</div>
+
+<!-- 一時停止 -->
+<div class="ov" id="pause" hidden>
+  <div class="card">
+    <h2>一時停止</h2>
+    <button class="big" id="pResume">つづける</button>
+    <button class="big g" id="pRetry">この面をはじめから（同じ地図）</button>
+    <button class="big gray" id="pSelect">面をえらぶ</button>
+    <button class="big gray" id="pHow">遊び方</button>
+    <a class="tfollow" data-hit="pfollow" href="https://x.com/intent/follow?screen_name=mainichi_labo" target="_blank" rel="noopener"><b>次の新作の告知を受け取る</b><small>Xで @mainichi_labo をフォロー</small></a>
+  </div>
+</div>
+
+<!-- 結果 -->
+<div class="ov" id="result" hidden>
+  <div class="card" id="resCard"></div>
+</div>
+
+<script>
+/*! © kato200000354. 無断転載・複製・再配布を禁止します。 */
+"use strict";var APP_ID="kiken-kuiki",APP_NAME="危険空域",HIT_PREFIX="kuiki-",W=360,H=600,SPD=34,TURN=2.4,SENSE=62,MAXST=20,$=function(e){return document.getElementById(e)};function rng(e){var t=e>>>0;return function(){var e=t=t+1831565813>>>0;return e=Math.imul(e^e>>>15,1|e),(((e^=e+Math.imul(e^e>>>7,61|e))^e>>>14)>>>0)/4294967296}}function shuffle(e){for(var t=e.length-1;t>0;t--){var n=Math.floor(Math.random()*(t+1)),a=e[t];e[t]=e[n],e[n]=a}return e}function dist(e,t,n,a){var i=e-n,r=t-a;return Math.sqrt(i*i+r*r)}function clamp(e,t,n){return e<t?t:e>n?n:e}var SAVE_KEY="kiken-kuiki-v1",save=function(){try{return JSON.parse(localStorage.getItem(SAVE_KEY))||null}catch(e){return null}}()||{open:1,stars:{},seen:0};function store(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(save))}catch(e){}}var AC=null,engG=null;function audio(){if(AC)"suspended"===AC.state&&AC.resume();else try{var e=(AC=new(window.AudioContext||window.webkitAudioContext)).createOscillator(),t=AC.createBiquadFilter();engG=AC.createGain(),e.type="sawtooth",e.frequency.value=62,t.type="lowpass",t.frequency.value=260,engG.gain.value=0,e.connect(t),t.connect(engG),engG.connect(AC.destination),e.start()}catch(e){AC=null}}function beep(e,t,n,a){if(AC){var i=AC.createOscillator(),r=AC.createGain(),l=AC.currentTime;i.type=a||"square",i.frequency.value=e,r.gain.setValueAtTime(n||.06,l),r.gain.exponentialRampToValueAtTime(1e-4,l+t),i.connect(r),r.connect(AC.destination),i.start(l),i.stop(l+t+.02)}}function boom(){if(AC){for(var e=1.4*AC.sampleRate,t=AC.createBuffer(1,e,AC.sampleRate),n=t.getChannelData(0),a=0;a<e;a++)n[a]=(2*Math.random()-1)*Math.pow(1-a/e,2.2);var i=AC.createBufferSource(),r=AC.createBiquadFilter(),l=AC.createGain();i.buffer=t,r.type="lowpass",r.frequency.value=700,l.gain.value=.9,i.connect(r),r.connect(l),l.connect(AC.destination),i.start(),beep(900,.5,.05,"sine")}}function setEngine(e){engG&&engG.gain.setTargetAtTime(e?.05:0,AC.currentTime,.15)}var QN=["北西","北東","南西","南東"];function quad(e,t){return(t<H/2?0:2)+(e<W/2?0:1)}function params(e){return{nz:3+Math.floor(.55*e),rMin:19+.25*e,rVar:11,fuel:1.68-.018*e,moving:e>=11?Math.min(4,Math.floor((e-8)/3)):0,wp:e>=15,intel:e<=6?4:e<=13?2:1}}function pathLen(e,t,n,a,i,r){for(var l=Math.ceil(W/6),o=Math.ceil(H/6),s=l*o,c=new Uint8Array(s),f=0;f<o;f++)for(var h=0;h<l;h++){for(var u=6*(h+.5),d=6*(f+.5),p=u<10||d<10||u>W-10||d>H-10,x=0;!p&&x<e.length;x++){var v=e[x];dist(u,d,v.x,v.y)<v.r+9+(v.amp||0)&&(p=!0)}c[f*l+h]=p?1:0}var y=Math.floor(t/6)+Math.floor(n/6)*l,g=Math.floor(a/6)+Math.floor(i/6)*l;c[y]=0,c[g]=0;var b=new Float32Array(s).fill(1e9),L=new Int32Array(s).fill(-1),m=[[0,y]];b[y]=0;var w=[[1,0,1],[-1,0,1],[0,1,1],[0,-1,1],[1,1,1.414],[1,-1,1.414],[-1,1,1.414],[-1,-1,1.414]];function k(e){m.push(e);for(var t=m.length-1;t>0;){var n=t-1>>1;if(m[n][0]<=m[t][0])break;var a=m[n];m[n]=m[t],m[t]=a,t=n}}function T(){var e=m[0],t=m.pop();if(m.length){m[0]=t;for(var n=0;;){var a=2*n+1,i=a+1,r=n;if(a<m.length&&m[a][0]<m[r][0]&&(r=a),i<m.length&&m[i][0]<m[r][0]&&(r=i),r===n)break;var l=m[r];m[r]=m[n],m[n]=l,n=r}}return e}for(;m.length;){var S=T(),M=S[1];if(!(S[0]>b[M])){if(M===g){if(!r)return 6*b[M];for(var A=[],$=M;$>=0;$=L[$])A.unshift({x:6*($%l+.5),y:6*(.5+($/l|0))});return A}for(var E=M%l,P=M/l|0,R=0;R<8;R++){var C=E+w[R][0],G=P+w[R][1];if(!(C<0||G<0||C>=l||G>=o)){var D=G*l+C;if(!c[D]){var z=b[M]+w[R][2];z<b[D]&&(b[D]=z,L[D]=M,k([z,D]))}}}}}return-1}function segHits(e,t,n,a,i){for(var r=0;r<e.length;r++){var l=e[r],o=a-t,s=i-n,c=clamp(((l.x-t)*o+(l.y-n)*s)/(o*o+s*s),0,1);if(dist(t+o*c,n+s*c,l.x,l.y)<l.r+4)return!0}return!1}function buildLevel(e,t){for(var n=params(e),a=0;a<200;a++){var i=rng(7919*e+104729*t+31337*a+12345),r={x:50+260*i(),y:548},l={x:50+260*i(),y:62+50*i()};Math.abs(r.x-l.x)<40&&e>3&&(l.x=clamp(W-l.x,50,310));var o=null;n.wp&&(o={x:r.x<W/2?230+80*i():50+80*i(),y:230+140*i()});for(var s=[],c=0;s.length<n.nz&&c++<500;){var f={r:n.rMin+i()*n.rVar};if(s.length<Math.ceil(.45*n.nz)){o&&i();var h=r.x,u=r.y,d=o&&i()<.5?o.x:l.x,p=o&&d===o.x?o.y:l.y;o&&d!==o.x&&i()<.6&&(h=o.x,u=o.y);var x=.2+.6*i(),v=26*(2*i()-1),y=d-h,g=p-u,b=Math.sqrt(y*y+g*g);f.x=h+y*x-g/b*v,f.y=u+g*x+y/b*v}else f.x=24+i()*(W-48),f.y=140+i()*(H-230);if(!(dist(f.x,f.y,r.x,r.y)<f.r+52)&&!(dist(f.x,f.y,l.x,l.y)<f.r+40||o&&dist(f.x,f.y,o.x,o.y)<f.r+36)){for(var L=!1,m=0;m<s.length;m++)dist(f.x,f.y,s[m].x,s[m].y)<.8*(f.r+s[m].r)&&(L=!0);L||s.push(f)}}if(!(s.length<n.nz)){for(var w=0;w<n.moving;w++){var k=s[s.length-1-w];k.amp=14+10*i(),k.ang=i()*Math.PI,k.per=5+4*i(),k.ph=6.28*i()}var T;if(o){var S=pathLen(s,r.x,r.y,o.x,o.y),M=pathLen(s,o.x,o.y,l.x,l.y);T=S<0||M<0?-1:S+M}else T=pathLen(s,r.x,r.y,l.x,l.y);if(!(T<0)){var A=o?segHits(s,r.x,r.y,o.x,o.y)||segHits(s,o.x,o.y,l.x,l.y):segHits(s,r.x,r.y,l.x,l.y);if(!(e>=2)||A){var $=[0,0,0,0];s.forEach(function(e){$[quad(e.x,e.y)]++});var E=shuffle([0,1,2,3]).slice(0,n.intel).sort();return{s:e,variant:t,seed:7919*e+104729*t+a,start:r,dest:l,wp:o,zones:s,fuel:Math.round(T*n.fuel+50),counts:$,intel:E,P:n}}}}}return null}function zpos(e,t){if(!e.amp)return{x:e.x,y:e.y};var n=Math.sin(t/e.per*6.283+e.ph)*e.amp;return{x:e.x+Math.cos(e.ang)*n,y:e.y+Math.sin(e.ang)*n}}var mapCv=document.createElement("canvas"),mapScale=1;function drawMap(e,t){var n,a=rng(3*e.seed+7),i=mapCv;i.width=Math.round(W*t),i.height=Math.round(H*t),(n=i.getContext("2d")).setTransform(t,0,0,t,0,0),n.fillStyle="#ddd3ad",n.fillRect(0,0,W,H);for(var r=0;r<1400;r++)n.fillStyle="rgba(120,100,60,"+.06*a()+")",n.fillRect(a()*W,a()*H,2,2);for(r=0;r<18;r++)n.save(),n.translate(a()*W,a()*H),n.rotate(.6*(a()-.5)),n.fillStyle=a()<.5?"rgba(190,175,110,.55)":"rgba(170,185,110,.45)",n.fillRect(-20,-12,30+30*a(),18+20*a()),n.restore();for(r=0;r<16;r++)for(var l=a()*W,o=a()*H,s=6+12*a(),c=0;c<s;c++)n.fillStyle="rgba(96,128,78,"+(.35+.25*a())+")",n.beginPath(),n.arc(l+50*(a()-.5),o+36*(a()-.5),6+9*a(),0,7),n.fill();n.strokeStyle="#86a8b8",n.lineWidth=7,n.lineCap="round",n.beginPath();var f=180+240*a();n.moveTo(-10,f);for(var h=0;h<=W+20;h+=20)f+=34*(a()-.5),n.lineTo(h,f);for(n.stroke(),n.strokeStyle="#a9c4cf",n.lineWidth=3,n.stroke(),n.strokeStyle="rgba(150,120,80,.7)",n.lineWidth=2,n.setLineDash([]),r=0;r<3;r++){n.beginPath();var u=a()*H;n.moveTo(0,u),n.bezierCurveTo(.3*W,u+200*(a()-.5),.7*W,u+200*(a()-.5),W,u+120*(a()-.5)),n.stroke()}for(r=0;r<5;r++){var d=a()*W,p=a()*H;for(c=0;c<9;c++)n.fillStyle="rgba(120,96,70,.55)",n.fillRect(d+34*(a()-.5),p+26*(a()-.5),4+5*a(),4+5*a())}for(n.strokeStyle="rgba(90,70,40,.12)",n.lineWidth=1,h=0;h<=W;h+=45)n.beginPath(),n.moveTo(h,0),n.lineTo(h,H),n.stroke();for(var x=0;x<=H;x+=45)n.beginPath(),n.moveTo(0,x),n.lineTo(W,x),n.stroke();n.strokeStyle="rgba(120,40,20,.35)",n.lineWidth=1.5,n.setLineDash([6,5]),n.beginPath(),n.moveTo(W/2,0),n.lineTo(W/2,H),n.moveTo(0,H/2),n.lineTo(W,H/2),n.stroke(),n.setLineDash([]),runway(n,e.start.x,e.start.y,"空港"),runway(n,e.dest.x,e.dest.y,"目的地"),n.strokeStyle="#5d5232",n.lineWidth=4,n.strokeRect(2,2,W-4,H-4)}function runway(e,t,n,a){e.save(),e.translate(t,n),e.fillStyle="#7d7a70",e.fillRect(-8,-30,16,60),e.strokeStyle="#f4f0e0",e.lineWidth=1.5,e.setLineDash([5,4]),e.beginPath(),e.moveTo(0,-27),e.lineTo(0,27),e.stroke(),e.setLineDash([]),e.fillStyle="#5d5232",e.font="bold 11px sans-serif",e.textAlign="center",e.fillStyle="rgba(239,230,200,.85)",e.fillRect(-24,32,48,15),e.fillStyle="#3a321c",e.fillText(a,0,43),e.restore()}var L=null,G=null,plane=null,phase="title",crashT=0,particles=[],recon=null,paused=!1,keys={L:!1,R:!1},ptrs={};function newStage(e,t){L=buildLevel(e,t||0),G={attempt:1,trails:[],hitZones:{},spotted:{},reconLeft:1,reconUsed:!1},resize(),showBrief()}function resetPlane(){plane={x:L.start.x,y:L.start.y+18,a:-Math.PI/2,fuel:L.fuel,t:0,trail:[],wpDone:!L.wp,lv:0,beepT:0,slow:!1},particles=[],recon=null}var cv=$("cv"),ctx=cv.getContext("2d"),view={s:1,ox:0,oy:0},DPR=1;function resize(){var e=$("stage"),t=e.clientWidth,n=e.clientHeight;DPR=Math.min(window.devicePixelRatio||1,2.5),view.s=Math.min(t/W,n/H),view.ox=(t-W*view.s)/2,view.oy=(n-H*view.s)/2,cv.width=Math.round(t*DPR),cv.height=Math.round(n*DPR),cv.style.width=t+"px",cv.style.height=n+"px",L&&drawMap(L,view.s*DPR)}function sideOf(e){var t=$("stage").getBoundingClientRect();return e.clientX-t.left<t.width/2?"L":"R"}function up(e){delete ptrs[e.pointerId]}function input(){var e=keys.L,t=keys.R;for(var n in ptrs)"L"===ptrs[n]?e=!0:t=!0;return{l:e,r:t}}function doRecon(){"fly"!==phase||paused||G.reconLeft<=0||(G.reconLeft--,G.reconUsed=!0,recon={x:plane.x,y:plane.y,t:0},L.zones.forEach(function(e,t){var n=zpos(e,plane.t);dist(n.x,n.y,plane.x,plane.y)<105+e.r&&(G.spotted[t]=1)}),beep(1200,.12,.05,"sine"),setTimeout(function(){beep(1500,.18,.05,"sine")},120),hud())}function update(e){if(!paused)if(particles.forEach(function(t){t.x+=t.vx*e,t.y+=t.vy*e,t.vx*=.96,t.vy*=.96,t.life-=e}),particles=particles.filter(function(e){return e.life>0}),recon&&(recon.t+=e,recon.t>1.2&&(recon=null)),"crash"!==phase){if("fly"===phase){var t=plane,n=input();t.t+=e;var a=(n.l?-1:0)+(n.r?1:0);t.slow=n.l&&n.r;var i=t.t<.9;i||(t.a+=a*TURN*e);if(t.x<14||t.x>W-14||t.y<14||t.y>H-14){var r=Math.atan2(H/2-t.y,W/2-t.x),l=Math.atan2(Math.sin(r-t.a),Math.cos(r-t.a));t.a+=clamp(l,-TURN*e*1.3,TURN*e*1.3)}var o=SPD*(t.slow?.55:1)*(i?.4+t.t/1.5:1)*e;t.x=clamp(t.x+Math.cos(t.a)*o,4,W-4),t.y=clamp(t.y+Math.sin(t.a)*o,4,H-4),t.fuel-=o;var s=1e9,c=-1;L.zones.forEach(function(e,n){var a=zpos(e,t.t),i=dist(a.x,a.y,t.x,t.y)-e.r;i<s&&(s=i),i<0&&c<0&&(c=n)}),t.lv=clamp(1-s/SENSE,0,1);var f=t.trail[t.trail.length-1];return(!f||dist(f.x,f.y,t.x,t.y)>3)&&t.trail.push({x:t.x,y:t.y,lv:t.lv}),t.beepT-=e,t.lv>.02&&t.beepT<=0&&(beep(700+700*t.lv,.05,.03+.05*t.lv),t.beepT=1.1-1*t.lv),c>=0&&!i?crash("bomb",c):(!t.wpDone&&dist(t.x,t.y,L.wp.x,L.wp.y)<18&&(t.wpDone=!0,beep(880,.1,.06,"triangle"),setTimeout(function(){beep(1320,.2,.06,"triangle")},100)),t.wpDone&&dist(t.x,t.y,L.dest.x,L.dest.y)<18?clear():t.fuel<=0?(t.fuel=0,crash("fuel")):void hud())}}else(crashT+=e)>1.6&&$("result").hidden&&showFail()}function crash(e,t){phase="crash",crashT=0,setEngine(!1),plane.kind=e,"bomb"===e?(G.hitZones[t]=1,plane.hitAt=zpos(L.zones[t],plane.t),boom(),flash(),navigator.vibrate&&navigator.vibrate([80,40,160])):beep(220,.6,.07,"sawtooth");for(var n=0;n<40;n++){var a=6.28*Math.random(),i=20+70*Math.random();particles.push({x:plane.x,y:plane.y,vx:Math.cos(a)*i,vy:Math.sin(a)*i,life:.6+.9*Math.random(),c:Math.random()<.5?"#ff7a1a":Math.random()<.5?"#ffd23a":"#555"})}G.trails.push(plane.trail),hud()}function flash(){var e=$("flash");e.style.transition="none",e.style.opacity=1,requestAnimationFrame(function(){e.style.transition="opacity 1.2s",e.style.opacity=0})}function drawTrail(e,t){for(var n=1;n<e.length;n++){var a=e[n],i=e[n-1],r=a.lv,l=r<.5?Math.round(70+2*r*160):230,o=r<.5?170:Math.round(170-2*(r-.5)*150);ctx.strokeStyle="rgba("+l+","+o+",50,"+t+")",ctx.beginPath(),ctx.moveTo(i.x,i.y),ctx.lineTo(a.x,a.y),ctx.stroke()}}function drawPlane(e,t,n,a,i){ctx.save(),ctx.translate(e,t),ctx.rotate(n+Math.PI/2),ctx.scale(a,a),ctx.globalAlpha=i,ctx.fillStyle="rgba(0,0,0,.18)",ctx.save(),ctx.translate(4,6),planeShape(),ctx.fill(),ctx.restore(),ctx.fillStyle="#f2f2ea",ctx.strokeStyle="#2f3a2c",ctx.lineWidth=1,planeShape(),ctx.fill(),ctx.stroke(),ctx.fillStyle="#c0502c",ctx.fillRect(-1.5,-9,3,3),ctx.restore()}function planeShape(){ctx.beginPath(),ctx.moveTo(0,-11),ctx.lineTo(1.8,-7),ctx.lineTo(1.8,-2),ctx.lineTo(11,2),ctx.lineTo(11,4),ctx.lineTo(1.8,3),ctx.lineTo(1.4,8),ctx.lineTo(4.5,10),ctx.lineTo(4.5,11.5),ctx.lineTo(0,10.5),ctx.lineTo(-4.5,11.5),ctx.lineTo(-4.5,10),ctx.lineTo(-1.4,8),ctx.lineTo(-1.8,3),ctx.lineTo(-11,4),ctx.lineTo(-11,2),ctx.lineTo(-1.8,-2),ctx.lineTo(-1.8,-7),ctx.closePath()}function drawZone(e,t,n){var a=zpos(e,t);if(ctx.save(),ctx.translate(a.x,a.y),"hit"===n?(ctx.fillStyle="rgba(200,40,20,.28)",ctx.strokeStyle="#b8261a",ctx.lineWidth=2,ctx.beginPath(),ctx.arc(0,0,e.r,0,7),ctx.fill(),ctx.stroke(),ctx.lineWidth=3,ctx.beginPath(),ctx.moveTo(-8,-8),ctx.lineTo(8,8),ctx.moveTo(8,-8),ctx.lineTo(-8,8),ctx.stroke()):(ctx.fillStyle="rgba(230,130,20,.15)",ctx.strokeStyle="#d0741a",ctx.lineWidth=2,ctx.setLineDash([5,4]),ctx.beginPath(),ctx.arc(0,0,e.r,0,7),ctx.fill(),ctx.stroke(),ctx.setLineDash([]),ctx.fillStyle="#a3520e",ctx.font="bold 13px sans-serif",ctx.textAlign="center",ctx.textBaseline="middle",ctx.fillText("💣",0,0)),e.amp){ctx.strokeStyle="rgba(120,30,10,.6)",ctx.lineWidth=1.5,ctx.setLineDash([2,3]);var i=Math.cos(e.ang)*e.amp,r=Math.sin(e.ang)*e.amp,l=Math.sin(t/e.per*6.283+e.ph)*e.amp;ctx.beginPath(),ctx.moveTo(-i-Math.cos(e.ang)*l,-r-Math.sin(e.ang)*l),ctx.lineTo(i-Math.cos(e.ang)*l,r-Math.sin(e.ang)*l),ctx.stroke(),ctx.setLineDash([])}ctx.restore()}function render(){if(ctx.setTransform(1,0,0,1,0,0),ctx.clearRect(0,0,cv.width,cv.height),L){ctx.setTransform(DPR,0,0,DPR,0,0),ctx.translate(view.ox,view.oy),ctx.drawImage(mapCv,0,0,W*view.s,H*view.s),ctx.scale(view.s,view.s);var e=plane?plane.t:0;if(ctx.font="bold 12px sans-serif",ctx.textBaseline="top",L.intel.forEach(function(e){var t=e%2?W-8:8,n=e<2?8:H/2+6;ctx.textAlign=e%2?"right":"left";var a=QN[e]+"："+L.counts[e]+"か所",i=ctx.measureText(a).width;ctx.fillStyle="rgba(239,230,200,.85)",ctx.fillRect(e%2?t-i-4:t-4,n-2,i+8,17),ctx.fillStyle="#9a2d14",ctx.fillText(a,t,n)}),L.wp){var t=plane&&plane.wpDone;ctx.save(),ctx.translate(L.wp.x,L.wp.y),ctx.strokeStyle=t?"#3f8a3a":"#1f5fa8",ctx.lineWidth=2.5,ctx.beginPath(),ctx.arc(0,0,16,0,7),ctx.stroke(),ctx.beginPath(),ctx.arc(0,0,6,0,7),ctx.stroke(),ctx.fillStyle="rgba(239,230,200,.85)",ctx.fillRect(-30,19,60,15),ctx.fillStyle=t?"#3f8a3a":"#1f5fa8",ctx.font="bold 11px sans-serif",ctx.textAlign="center",ctx.textBaseline="top",ctx.fillText(t?"投下ずみ ✓":"物資を投下",0,21),ctx.restore()}var n=.5+.5*Math.sin(performance.now()/300);if(plane&&!plane.wpDone||(ctx.strokeStyle="rgba(200,60,30,"+(.4+.5*n)+")",ctx.lineWidth=2,ctx.beginPath(),ctx.arc(L.dest.x,L.dest.y,18+4*n,0,7),ctx.stroke()),ctx.lineWidth=2.5,ctx.lineCap="round",G.trails.forEach(function(e){drawTrail(e,.5)}),L.zones.forEach(function(t,n){G.hitZones[n]?drawZone(t,e,"hit"):G.spotted[n]&&drawZone(t,e,"spot")}),plane&&"fly"===phase&&(ctx.lineWidth=3.5,drawTrail(plane.trail,.95)),recon&&(ctx.strokeStyle="rgba(40,140,220,"+(1-recon.t/1.2)+")",ctx.lineWidth=3,ctx.beginPath(),ctx.arc(recon.x,recon.y,105*Math.min(1,2*recon.t),0,7),ctx.stroke()),"crash"===phase&&"bomb"===plane.kind&&crashT<.9){plane.hitAt;var a=crashT/.9;ctx.fillStyle="rgba(255,"+Math.round(200-150*a)+",40,"+(1-a)+")",ctx.beginPath(),ctx.arc(plane.x,plane.y,10+40*a,0,7),ctx.fill(),ctx.fillStyle="rgba(255,255,220,"+(1-2*a)+")",ctx.beginPath(),ctx.arc(plane.x,plane.y,8+16*a,0,7),ctx.fill()}if(plane)if("crash"===phase)crashT<.4&&drawPlane(plane.x,plane.y,plane.a+8*crashT,1-crashT,1-2*crashT);else{var i="fly"===phase&&plane.t<.9?.7+plane.t/3:"clear"===phase?.9:"brief"===phase?.7:1;drawPlane(plane.x,plane.y,plane.a,i,1)}particles.forEach(function(e){ctx.fillStyle=e.c,ctx.globalAlpha=clamp(e.life,0,1),ctx.fillRect(e.x-1.5,e.y-1.5,3,3)}),ctx.globalAlpha=1}}function hud(){if(L){$("hStage").textContent="第"+L.s+"面",$("hTry").textContent=G.attempt+"回目",$("hFuel").style.width=(plane?100*clamp(plane.fuel/L.fuel,0,1):100)+"%",$("bRecon").disabled=G.reconLeft<=0||"fly"!==phase,$("bRecon").textContent=G.reconLeft>0?"📡 偵察":"📡 済";var e=plane&&"fly"===phase?plane.lv:0;$("sNeedle").style.left=100*e+"%",$("sTxt").textContent=e<=.02?"反応なし":e<.4?"弱い反応":e<.75?"反応あり":"危険！すぐ近く",$("sTxt").style.color=e<.4?"":e<.75?"#ffd23a":"#ff6a4a";var t=input();$("tzL").classList.toggle("on","fly"===phase&&t.l),$("tzR").classList.toggle("on","fly"===phase&&t.r)}}function hideAll(){["title","select","how","brief","pause","result"].forEach(function(e){$(e).hidden=!0})}function showTitle(){hideAll(),phase="title",setEngine(!1),$("title").hidden=!1}function showSelect(){hideAll(),phase="title",setEngine(!1);for(var e="",t=1;t<=MAXST;t++){var n=save.stars[t]||0;e+='<button data-s="'+t+'"'+(t>save.open?" disabled":"")+">"+t+"<small>"+(n?"★★★".slice(0,n):"")+"</small></button>"}$("selGrid").innerHTML=e,$("select").hidden=!1}function missionText(){var e="空港から飛び立ち、<b>目的地の飛行場</b>まで物資を届けよ。";return L.wp&&(e="空港から飛び立ち、途中の<b>物資投下地点（青い輪）</b>の上を通ってから、<b>目的地</b>へ向かえ。"),e}function showBrief(){hideAll(),phase="brief",resetPlane(),hud(),$("bTitle").textContent="第"+L.s+"面 任務"+(G.attempt>1?"（"+G.attempt+"回目）":""),$("bMission").innerHTML=missionText();var e="📋 <b>情報部の報告</b><br>爆撃地点は全部で <b>"+L.zones.length+"か所</b>。<br>";e+=L.intel.map(function(e){return QN[e]+"の区域に <b>"+L.counts[e]+"か所</b>"}).join("、")+"。",L.P.moving&&(e+="<br>⚠ うち <b>"+L.P.moving+"か所は動いている</b>。"),e+="<br>⛽ 燃料はまっすぐ行く距離の約"+(L.fuel/dist(L.start.x,L.start.y,L.dest.x,L.dest.y)).toFixed(1)+"倍。",G.attempt>1&&(e+="<br>前に飛んだ跡（色の線）と、見つかった地点（赤い✕）が地図に残っている。"),$("bIntel").innerHTML=e,$("brief").classList.remove("mini"),$("bMap").textContent="🗺 地図",$("brief").hidden=!1,save.seen||(save.seen=1,store(),$("how").hidden=!1)}function showFail(){phase="result";var e="<h2>"+("bomb"===plane.kind?"💥 爆撃された！":"⛽ 燃料切れ…")+'</h2><p style="text-align:center">第'+L.s+"面・"+G.attempt+"回目</p>";e+="<p>"+("bomb"===plane.kind?"当たった地点は地図に赤い✕で残る。飛んだ跡の色も手がかりにしよう。":"大回りしすぎたかも。危ないところの近くを、思いきって抜ける道もある。")+"</p>",e+='<button class="big" id="rRetry">同じ地図でもう一度</button>',e+='<div class="row2"><button class="big gray" id="rNew">新しい地図</button><button class="big gray" id="rSel">面をえらぶ</button></div>',$("resCard").innerHTML=e,$("result").hidden=!1,$("rRetry").onclick=function(){audio(),G.attempt++,showBrief()},$("rNew").onclick=function(){audio(),newStage(L.s,L.variant+1)},$("rSel").onclick=function(){showSelect()}}function clear(){phase="clear",setEngine(!1),G.trails.push(plane.trail),[523,659,784,1047].forEach(function(e,t){setTimeout(function(){beep(e,.18,.06,"triangle")},110*t)});var e=1===G.attempt,t=plane.fuel/L.fuel>=.2,n=!G.reconUsed,a=(e?1:0)+(t?1:0)+(n?1:0),i=save.stars[L.s]||0;a>i&&(save.stars[L.s]=a),save.stars[L.s]||(save.stars[L.s]=0),L.s>=save.open&&L.s<MAXST&&(save.open=L.s+1),save.cleared=save.cleared||{},save.cleared[L.s]=1,store(),hit("clear"+L.s,!0);var r=L;setTimeout(function(){"clear"===phase&&L===r&&showClear(e,t,n,a)},900)}function totalStars(){var e=0;for(var t in save.stars)e+=save.stars[t];return e}function showClear(e,t,n,a){phase="result";for(var i="",r=0;r<3;r++)i+='<span class="'+(r<a?"on":"off")+'">★</span>';var l=Math.round(plane.fuel/L.fuel*100),o='<h2>🛬 到着！</h2><div class="stars">'+i+"</div>";o+='<p style="text-align:center">第'+L.s+"面を <b>"+G.attempt+"回目</b> で突破</p>",o+='<ul class="chk"><li>'+(e?"⭐":"・")+" 1回目で着いた</li><li>"+(t?"⭐":"・")+" 燃料を5分の1以上残した（残り"+l+"%）</li><li>"+(n?"⭐":"・")+" 偵察を使わなかった</li></ul>",L.s<MAXST?o+='<button class="big" id="rNext">次の面へ</button>':o+='<p style="text-align:center"><b>全20面クリア！</b> 星の合計 '+totalStars()+" / 60</p>",o+='<div class="row2"><button class="big g" id="rAgain">新しい地図で</button><button class="big gray" id="rSel">面をえらぶ</button></div>',o+='<button class="big" id="rShare" style="background:#000;box-shadow:0 4px 0 #444" data-hit="share">𝕏 結果をポストする</button>',o+=moreHTML(),$("resCard").innerHTML=o,$("result").hidden=!1,$("rNext")&&($("rNext").onclick=function(){audio(),newStage(L.s+1,0)}),$("rAgain").onclick=function(){audio(),newStage(L.s,L.variant+1)},$("rSel").onclick=function(){showSelect()},$("rShare").onclick=function(){var e="『"+APP_NAME+"』第"+L.s+"面を"+G.attempt+"回目で突破！ "+"★★★".slice(0,a)+"☆☆☆".slice(0,3-a)+"\n見えない爆撃地点をよけて目的地まで飛ぶゲーム";window.open("https://twitter.com/intent/tweet?text="+encodeURIComponent(e)+"&url="+encodeURIComponent(SHARE_URL),"_blank")}}window.addEventListener("resize",function(){resize()}),$("stage").addEventListener("pointerdown",function(e){audio(),ptrs[e.pointerId]=sideOf(e);try{$("stage").setPointerCapture(e.pointerId)}catch(e){}e.preventDefault()}),$("stage").addEventListener("pointermove",function(e){ptrs[e.pointerId]&&(ptrs[e.pointerId]=sideOf(e))}),$("stage").addEventListener("pointerup",up),$("stage").addEventListener("pointercancel",up),$("stage").addEventListener("lostpointercapture",up),window.addEventListener("keydown",function(e){"ArrowLeft"!==e.key&&"a"!==e.key||(keys.L=!0),"ArrowRight"!==e.key&&"d"!==e.key||(keys.R=!0)," "===e.key&&"fly"===phase&&doRecon()}),window.addEventListener("keyup",function(e){"ArrowLeft"!==e.key&&"a"!==e.key||(keys.L=!1),"ArrowRight"!==e.key&&"d"!==e.key||(keys.R=!1)}),$("bRecon").addEventListener("click",function(){audio(),doRecon()}),$("selGrid").addEventListener("click",function(e){var t=e.target.closest("button");t&&!t.disabled&&(audio(),newStage(+t.getAttribute("data-s"),0))}),$("bGo").addEventListener("click",function(){audio(),hideAll(),resetPlane(),phase="fly",setEngine(!0),hit("fly",!0),beep(520,.1,.05,"triangle"),hud()}),$("bMap").addEventListener("click",function(){var e=$("brief");e.classList.toggle("mini"),$("bMap").textContent=e.classList.contains("mini")?"📋 報告":"🗺 地図"}),$("bNew").addEventListener("click",function(){audio(),newStage(L.s,L.variant+1)}),$("bBack").addEventListener("click",function(){showSelect()}),$("bPause").addEventListener("click",function(){"fly"===phase&&(paused=!0,setEngine(!1),$("pause").hidden=!1)}),$("pResume").addEventListener("click",function(){paused=!1,$("pause").hidden=!0,setEngine(!0)}),$("pRetry").addEventListener("click",function(){paused=!1,newStage(L.s,L.variant)}),$("pSelect").addEventListener("click",function(){paused=!1,showSelect()}),$("pHow").addEventListener("click",function(){$("how").hidden=!1}),document.addEventListener("visibilitychange",function(){document.hidden&&"fly"===phase&&!paused&&(paused=!0,setEngine(!1),$("pause").hidden=!1)}),$("tPlay").addEventListener("click",function(){audio();for(var e=save.open,t=1;t<=save.open;t++)if(!(save.cleared||{})[t]){e=t;break}newStage(e,0)}),$("tSelect").addEventListener("click",function(){audio(),showSelect()}),$("tHow").addEventListener("click",function(){$("how").hidden=!1}),$("selBack").addEventListener("click",showTitle),$("howOk").addEventListener("click",function(){$("how").hidden=!0});var LABO=/\.pages\.dev$|(^|\.)mainichilabo\.com$/.test(location.hostname),SHARE_URL=LABO?"https://mainichilabo.com/"+APP_ID+"/":"https://kato200000354.github.io/apps/"+APP_ID+"/",hitDone={};function hit(e,t){if(LABO&&(!1===t||!hitDone[e])){hitDone[e]=1;try{fetch("https://abacus.jasoncameron.dev/hit/kato200000354-works/"+HIT_PREFIX+e,{keepalive:!0}).catch(function(){})}catch(e){}}}hit("view"),document.addEventListener("click",function(e){var t=e.target.closest&&e.target.closest("[data-hit]");t&&hit(t.getAttribute("data-hit"))},!0);var MORE=null;function moreHTML(){var e=function(e){return String(e).replace(/[&<>"]/g,function(e){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[e]})},t='<a class="follow" data-hit="follow" href="https://x.com/intent/follow?screen_name=mainichi_labo" target="_blank" rel="noopener"><b>次の新作の告知を受け取る</b><small>Xで @mainichi_labo をフォロー</small></a>';return LABO?'<div class="more">'+t+'<a class="moreAll" data-hit="top" href="https://mainichilabo.com/" target="_blank" rel="noopener">ほかのゲームを見る ›</a></div>':MORE&&MORE.length?'<div class="more">'+t+'<h3>ほかのゲームもどうぞ</h3><div class="moreList">'+MORE.map(function(t){return'<a href="/'+e(t.href)+'"><img src="/thumbs/'+e(t.id)+'.jpg" alt="" loading="lazy" width="96" height="128"><span>'+e(t.name)+"</span></a>"}).join("")+'</div><a class="moreAll" href="/">ぜんぶの作品を見る ›</a></div>':'<div class="more">'+t+"</div>"}!function(){if(!LABO)try{fetch("/works.json").then(function(e){return e.json()}).then(function(e){var t=e.filter(function(e){return"game"===e.kind&&e.id!==APP_ID});MORE=shuffle(t).slice(0,8)}).catch(function(){})}catch(e){}}();var lastT=performance.now();function loop(e){var t=Math.min(.05,(e-lastT)/1e3);lastT=e,update(t),render(),"fly"!==phase&&"crash"!==phase||hud(),requestAnimationFrame(loop)}window.__T={get L(){return L},get G(){return G},get plane(){return plane},get phase(){return phase},stage:function(e,t){newStage(e,t||0)},check:function(){for(var e=[],t=1;t<=MAXST;t++)for(var n=0;n<5;n++){buildLevel(t,n)||e.push(t+"-"+n)}return e},route:function(){var e=L.start,t=L.dest;return L.wp?pathLen(L.zones,e.x,e.y,L.wp.x,L.wp.y,1).concat(pathLen(L.zones,L.wp.x,L.wp.y,t.x,t.y,1)):pathLen(L.zones,e.x,e.y,t.x,t.y,1)},reveal:function(){L.zones.forEach(function(e,t){G.spotted[t]=1})}},resize(),requestAnimationFrame(loop);
+</script>
+<script src="../../playtime.js" defer></script>
+</body>
+</html>
