@@ -1,0 +1,94 @@
+<!doctype html>
+<!-- © kato200000354. 無断転載・複製・再配布を禁止します。 (kato200000354-protected) -->
+
+<html lang="ja">
+<head>
+<meta name="copyright" content="© kato200000354">
+<script src="../../audio-pause.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>運だけ初詣</title>
+<meta name="description" content="実力はいりません。運だけで神社の石段を登り、あなたの今年の運が「何人に1人」かを出します。外したら下まで転げ落ちます。1回約1分。">
+<meta property="og:title" content="運だけ初詣">
+<meta property="og:description" content="あなたの今年の運は「何人に1人」？ 運だけで石段を登る3D。外したら下まで落ちます。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://kato200000354.github.io/apps/un-hatsumode/">
+<meta property="og:image" content="https://kato200000354.github.io/apps/un-hatsumode/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://kato200000354.github.io/apps/un-hatsumode/og.jpg">
+<meta name="theme-color" content="#8f1a12">
+<style>
+[hidden]{display:none!important}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--shu:#c02a17;--kin:#f0c25a;--sumi:#1c1512;--kami:#f7f1e2;--min:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;--got:"Hiragino Sans","Yu Gothic UI","Noto Sans JP",sans-serif}
+html,body{margin:0;height:100%;overflow:hidden;background:#d9dde2;color:var(--sumi);font-family:var(--got);touch-action:none;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+button{font-family:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}
+.ov{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;padding:calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 14px);overflow-y:auto;touch-action:pan-y}
+#load{justify-content:center;background:var(--kami);gap:14px;z-index:9}
+#load .bar{width:220px;height:4px;background:#d9ccb0;border-radius:2px;overflow:hidden}#load i{display:block;height:100%;width:0;background:var(--shu)}
+#title{justify-content:space-between}
+h1{font-family:var(--min);font-weight:800;margin:2vh 0 0;text-align:center;line-height:1.12;color:#fff;text-shadow:0 0 3px #5b0d06,0 3px 0 #7d150b,0 6px 26px #0009;letter-spacing:.03em}
+h1 b{display:block;font-size:clamp(68px,22vw,128px);color:#fff}h1 span{display:block;font-size:clamp(27px,8.2vw,48px)}
+.lead{font-size:14px;font-weight:700;margin:12px auto 0;text-align:center;color:#fff;background:#1c1512b8;border-radius:20px;padding:6px 14px;width:max-content;max-width:100%}
+.pan{width:100%;max-width:420px;display:flex;flex-direction:column;gap:9px}
+.big{background:var(--shu);color:#fff;border-radius:12px;font-size:21px;font-weight:800;padding:15px;box-shadow:0 5px 0 #7d150b,0 10px 24px #0005;font-family:var(--min);letter-spacing:.06em}
+.big:active,.sub:active{transform:translateY(3px)}
+.row{display:flex;gap:8px}.row>*{flex:1}
+.sub{background:#fffaf0;border:1px solid #cdbb95;border-radius:10px;padding:11px 6px;font-size:14px;font-weight:700;text-align:center;color:var(--sumi);text-decoration:none;display:block}
+.follow{display:block;text-decoration:none;background:#1d9bf0;color:#fff;border-radius:12px;padding:9px;text-align:center;box-shadow:0 4px 0 #0d6aa8;line-height:1.3}.follow b{display:block;font-size:14px}.follow small{font-size:11px}
+.more{color:#fff;font-size:12px;font-weight:700;text-align:center;text-shadow:0 1px 5px #000}
+#hud{position:fixed;inset:0;pointer-events:none}
+#un{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) + 10px);text-align:center;color:#fff;font-weight:800;font-size:13px;text-shadow:0 1px 8px #000,0 0 3px #0009}
+#un b{display:block;font-family:var(--min);font-size:clamp(38px,12vw,66px);line-height:1.1}#un b i{font-style:normal;color:#ffd873}#un.pop b{animation:pp .5s}@keyframes pp{30%{transform:scale(1.35)}}
+#dots{display:flex;gap:5px;justify-content:center;margin-top:5px}#dots u{width:15px;height:15px;border-radius:50%;border:2px solid #fff;background:#0004}#dots u.on{background:#ffc93c}#dots u.now{background:#fff}
+#cap{position:absolute;left:12px;right:12px;top:34%;text-align:center;opacity:0;transition:opacity .15s}#cap.on{opacity:1}
+#cap div{display:inline-block;text-wrap:balance;background:#fffaf0;color:var(--sumi);font-family:var(--min);font-weight:900;font-size:clamp(26px,8vw,46px);padding:8px 24px;border-radius:6px;box-shadow:0 8px 26px #0006}
+#cap.gold div{background:linear-gradient(#f7d877,#dba32c);color:#3b1d02}#cap.bad div{background:var(--shu);color:#fff}
+#ask{position:fixed;left:0;right:0;bottom:0;padding:0 12px calc(env(safe-area-inset-bottom) + 12px);display:flex;flex-direction:column;align-items:center;gap:9px}
+#ask>*{width:100%;max-width:520px}.tip{color:#fff;font-weight:800;font-size:15px;text-align:center;line-height:1.5;background:#1c1512c8;border-radius:10px;padding:8px 10px}
+.two{display:flex;gap:9px}.op{flex:1;border-radius:14px;padding:10px 6px 11px;background:#fffaf0;color:var(--sumi);box-shadow:0 5px 0 #b9a67e,0 10px 24px #0006;text-align:center;font-weight:800;font-size:13px;line-height:1.4}
+.op:active{transform:translateY(3px)}.op.k{background:var(--shu);color:#fff;box-shadow:0 5px 0 #7d150b,0 10px 24px #0006}.op strong{display:block;font-size:15px}.op b{display:block;font-family:var(--min);font-size:37px;line-height:1.15}.op b small{font-size:17px}.op em{font-style:normal;display:block;font-size:13px;margin-top:2px}
+.stop{background:linear-gradient(#f7d877,#dba32c);color:#3b1d02;border-radius:12px;padding:12px;font-size:16px;font-weight:800;box-shadow:0 4px 0 #94690f}
+#lab button{position:fixed;width:58px;height:58px;margin:-29px;border-radius:50%;background:#fffaf0;color:var(--shu);border:4px solid var(--shu);font-family:var(--min);font-weight:900;font-size:25px;box-shadow:0 5px 14px #0007;padding:0}
+#skip{position:fixed;inset:0;background:none}
+#pb{position:fixed;right:12px;top:calc(env(safe-area-inset-top) + 10px);width:42px;height:42px;border-radius:10px;background:#fffaf0ee;font-size:14px;font-weight:800}
+/* 結果 */
+#res,.sol{background:var(--kami)}#res{gap:10px}
+#photo{width:100%;max-width:520px;border:9px solid #fff;box-shadow:0 8px 26px #0004;display:block;transform:rotate(-1deg);margin-top:4px}
+.en{font-family:var(--min);font-weight:900;font-size:clamp(25px,7.4vw,38px);color:var(--shu);text-align:center;line-height:1.25;margin-top:6px}.ed{font-size:14px;line-height:1.65;text-align:center;font-weight:600;max-width:440px}
+.st{display:flex;gap:8px;width:100%;max-width:420px}.st div{flex:1;background:#fff;border:1px solid #dccba4;border-radius:9px;padding:7px 3px;text-align:center;font-size:12px;font-weight:700}.st b{display:block;font-family:var(--min);font-size:25px;color:var(--shu)}
+.bk{display:grid;grid-template-columns:1fr 1fr;gap:7px;width:100%;max-width:460px}.bk div{background:#fff;border:1px solid #dccba4;border-radius:9px;padding:8px 9px;font-size:12px;line-height:1.45}.bk b{display:block;font-family:var(--min);font-size:15px;color:var(--shu)}.bk .no{opacity:.62}.bk .no b{color:#7d705c}
+h2{font-family:var(--min);margin:4px 0;font-size:25px}h3{margin:10px 0 0;font-size:15px}
+#fl{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none}
+.today{background:#fffaf0;border-radius:12px;padding:9px;text-align:center;font-weight:800;font-size:13px}.today b{display:block;font-family:var(--min);font-size:24px;color:var(--shu)}
+@media(max-height:660px){h1 b{font-size:62px}.big{padding:12px}.op b{font-size:29px}#lab button{width:50px;height:50px;margin:-25px}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/"}}</script>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="hud" hidden><div id="un"></div><div id="cap"><div></div></div></div>
+<div id="lab"></div><div id="ask" hidden></div><button id="skip" hidden aria-label="とばす"></button>
+<button id="pb" hidden aria-label="一時停止">II</button>
+<div id="title" class="ov" hidden>
+  <div><h1><b>運だけ</b><span>初詣</span></h1><p class="lead">実力はいりません。運だけで登ります</p></div>
+  <div class="pan">
+    <div class="today" id="today" hidden></div>
+    <button class="big" id="bGo">今日の運を試す（1日1回）</button>
+    <button class="sub" id="bPr">練習する（何度でも）</button>
+    <div class="row"><button class="sub" id="bBook">これまでの記録</button><button class="sub" id="bSnd">音：あり</button></div>
+    <a class="follow" data-hit="tfollow" target="_blank" rel="noopener" href="https://x.com/intent/follow?screen_name=mainichi_labo"><b>次の新作の告知を受け取る</b><small>Xで @mainichi_labo をフォロー</small></a>
+    <a class="more" id="tMore" href="#">ほかのゲームも見る</a>
+  </div>
+</div>
+<div id="pause" class="ov sol" hidden style="justify-content:center;gap:14px"><h2>一時停止</h2><div class="pan"><button class="big" id="bRes">つづける</button><button class="sub" id="bQuit">タイトルへ</button>
+  <a class="follow" data-hit="pfollow" target="_blank" rel="noopener" href="https://x.com/intent/follow?screen_name=mainichi_labo"><b>次の新作の告知を受け取る</b><small>Xで @mainichi_labo をフォロー</small></a></div></div>
+<div id="res" class="ov" hidden></div>
+<div id="book" class="ov sol" hidden></div>
+<div id="fl"></div>
+<div id="load" class="ov"><div style="font-family:var(--min);font-size:22px;font-weight:800">石段の雪をかいています</div><div class="bar"><i id="lb"></i></div></div>
+<script type="module" src="game.js"></script>
+<script src="../../playtime.js" defer></script>
+</body>
+</html>
